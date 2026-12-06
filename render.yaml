@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: hyundai-ai-automotive-assistant
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build && npm run seed:brochures
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false

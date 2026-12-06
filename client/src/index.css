@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+}
+
+/* Styled Markdown tables and typography inside AI Assistant messages */
+.markdown-body h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #002c5f;
+  margin-top: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.markdown-body h3:first-child {
+  margin-top: 0;
+}
+
+.markdown-body h4 {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-top: 0.85rem;
+  margin-bottom: 0.35rem;
+}
+
+.markdown-body p {
+  margin-bottom: 0.55rem;
+  line-height: 1.6;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  margin-left: 1.25rem;
+  margin-bottom: 0.65rem;
+  list-style-type: disc;
+}
+
+.markdown-body li {
+  margin-bottom: 0.25rem;
+  line-height: 1.55;
+}
+
+.markdown-body blockquote {
+  border-left: 3px solid #00aad2;
+  background-color: #f0f9ff;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  margin: 0.6rem 0;
+  color: #0c4a6e;
+  font-size: 0.875rem;
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.84rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.markdown-body thead th {
+  background-color: #002c5f;
+  color: #ffffff;
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.markdown-body tbody td {
+  border: 1px solid #e2e8f0;
+  padding: 0.55rem 0.75rem;
+  vertical-align: top;
+  background-color: #ffffff;
+}
+
+.markdown-body tbody tr:nth-child(even) td {
+  background-color: #f8fafc;
+}

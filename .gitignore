@@ -1,0 +1,12 @@
+node_modules/
+dist/
+client/dist/
+.env
+*.db
+*.db-shm
+*.db-wal
+server/uploads/*
+!server/uploads/.gitkeep
+sample-brochures/*.pdf
+!sample-brochures/.gitkeep
+.DS_Store
