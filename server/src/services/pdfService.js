@@ -5,12 +5,9 @@ const require = createRequire(import.meta.url);
 const pdfParse = require('pdf-parse/lib/pdf-parse.js');
 
 export const KNOWN_MODELS = [
-  'Hyundai CRETA Electric',
-  'Hyundai CRETA N Line',
-  'Hyundai CRETA',
-  'Hyundai BAYON',
-  'Hyundai i20',
   'Hyundai Alcazar',
+  'Hyundai Creta',
+  'Hyundai i20',
   'Hyundai Aura',
   'Hyundai Verna',
   'Hyundai Venue',
@@ -21,30 +18,22 @@ export const KNOWN_MODELS = [
 ];
 
 const MODEL_PATTERNS = [
-  { model: 'Hyundai CRETA Electric', regex: /\bcreta[\s_-]*(electric|ev)\b/i },
-  { model: 'Hyundai CRETA N Line', regex: /\bcreta[\s_-]*n[\s_-]*line\b/i },
-  { model: 'Hyundai CRETA', regex: /\bcreta\b/i },
-  { model: 'Hyundai BAYON', regex: /\bbayon\b/i },
-  { model: 'Hyundai i20', regex: /\bi20\b/i },
   { model: 'Hyundai Alcazar', regex: /\balcazar\b/i },
+  { model: 'Hyundai Creta', regex: /\bcreta\b/i },
+  { model: 'Hyundai i20', regex: /\bi20\b/i },
   { model: 'Hyundai Aura', regex: /\baura\b/i },
   { model: 'Hyundai Verna', regex: /\bverna\b/i },
   { model: 'Hyundai Venue', regex: /\bvenue\b/i },
   { model: 'Hyundai Exter', regex: /\bexter\b/i },
   { model: 'Hyundai Tucson', regex: /\btucson\b/i },
   { model: 'Hyundai Grand i10 Nios', regex: /\b(grand\s*i10|nios)\b/i },
-  { model: 'Hyundai Ioniq 5', regex: /\bioniq[\s_-]*5\b/i },
+  { model: 'Hyundai Ioniq 5', regex: /\bioniq\s*5\b/i },
 ];
 
 export function detectVehicleModel(text = '', filename = '') {
-  const textSample = text.slice(0, 3000);
+  const combined = `${filename}\n${text.slice(0, 3000)}`;
   for (const entry of MODEL_PATTERNS) {
-    if (entry.regex.test(textSample)) {
-      return entry.model;
-    }
-  }
-  for (const entry of MODEL_PATTERNS) {
-    if (entry.regex.test(filename)) {
+    if (entry.regex.test(combined)) {
       return entry.model;
     }
   }
@@ -53,12 +42,9 @@ export function detectVehicleModel(text = '', filename = '') {
 
 export function extractModelsMentioned(query = '') {
   const matched = [];
-  let remaining = String(query);
   for (const entry of MODEL_PATTERNS) {
-    if (entry.regex.test(remaining)) {
+    if (entry.regex.test(query)) {
       matched.push(entry.model);
-      const globalRegex = new RegExp(entry.regex.source, 'gi');
-      remaining = remaining.replace(globalRegex, ' ');
     }
   }
   return matched;

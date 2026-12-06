@@ -16,19 +16,10 @@ import { api } from '../api';
 
 const VEHICLE_OPTIONS = [
   'Auto-detect',
-  'Hyundai CRETA Electric',
-  'Hyundai CRETA N Line',
-  'Hyundai CRETA',
-  'Hyundai BAYON',
-  'Hyundai i20',
   'Hyundai Alcazar',
+  'Hyundai Creta',
+  'Hyundai i20',
   'Hyundai Aura',
-  'Hyundai Verna',
-  'Hyundai Venue',
-  'Hyundai Exter',
-  'Hyundai Tucson',
-  'Hyundai Grand i10 Nios',
-  'Hyundai Ioniq 5',
 ];
 
 function formatBytes(bytes) {
@@ -301,7 +292,7 @@ export default function DocumentsView({ documents, onRefresh }) {
           <div className="p-10 text-center">
             <p className="text-sm font-semibold text-slate-700">No brochures uploaded yet</p>
             <p className="text-xs text-slate-500 mt-1">
-              Upload a Hyundai PDF brochure above or click &ldquo;Load Sample Hyundai Brochures&rdquo; to populate CRETA Electric, CRETA N Line, CRETA, BAYON, and i20 brochures.
+              Upload a Hyundai PDF brochure above or click &ldquo;Load Sample Hyundai Brochures&rdquo; to populate Alcazar, Creta, i20, and Aura brochures.
             </p>
           </div>
         ) : (
