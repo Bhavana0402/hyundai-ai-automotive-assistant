@@ -17,24 +17,24 @@ import { api } from '../api';
 
 const QUICK_PROMPTS = [
   {
-    label: 'Alcazar Feature List',
-    prompt: 'Provide a structured feature list for the Hyundai Alcazar covering engine specifications, safety, comfort, and technology.',
+    label: 'CRETA Electric Specs & Range',
+    prompt: 'Provide a structured feature list for the Hyundai CRETA Electric covering battery packs, range, charging, ADAS, V2L, comfort, and technology.',
   },
   {
-    label: 'Alcazar vs Creta',
-    prompt: 'Compare the Hyundai Alcazar and Hyundai Creta across engine specifications, safety, comfort, technology, seating, and performance.',
+    label: 'CRETA vs CRETA Electric',
+    prompt: 'Compare the Hyundai CRETA and Hyundai CRETA Electric across powertrain/battery, safety, comfort, technology, and variants.',
   },
   {
-    label: 'Alcazar Variants',
-    prompt: 'Compare across the Hyundai Alcazar variants (Executive, Prestige, Platinum, and Signature) and explain which suits whom.',
+    label: 'CRETA vs CRETA N Line',
+    prompt: 'Compare the Hyundai CRETA and Hyundai CRETA N Line across engine specifications, performance, safety, interior styling, and trims.',
   },
   {
-    label: 'i20 vs Aura Recommendation',
-    prompt: 'Should I choose the Hyundai i20 or Hyundai Aura for city commuting and occasional family highway trips? Compare engine, safety, comfort, technology, and boot space.',
+    label: 'BAYON Variants (HX 2 – HX 10)',
+    prompt: 'Compare across the Hyundai BAYON variants (HX 2, HX 3, HX 5, HX 6, HX 8, and HX 10) including ADAS Level 2 Pro and ccNC tech.',
   },
   {
-    label: 'Family SUV Recommendation',
-    prompt: 'Recommend a Hyundai model for a 6-member family looking for Level 2 ADAS, ventilated captain seats, and strong highway performance.',
+    label: 'BAYON vs i20 Recommendation',
+    prompt: 'Should I choose the Hyundai BAYON or Hyundai i20 for city commuting and weekend highway travel? Compare engine, safety, comfort, technology, and boot space.',
   },
 ];
 
@@ -222,7 +222,7 @@ export default function ChatView({
               <div className="text-sm text-amber-900">
                 <p className="font-semibold">No Hyundai brochures are indexed yet.</p>
                 <p className="text-xs text-amber-800 mt-0.5">
-                  Upload PDF brochures or load the sample Alcazar, Creta, i20, and Aura brochures first.
+                  Upload PDF brochures or load the sample CRETA Electric, CRETA N Line, CRETA, BAYON, and i20 brochures first.
                 </p>
               </div>
               <button
@@ -363,7 +363,7 @@ export default function ChatView({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about Alcazar features, Alcazar vs Creta, Alcazar variants, i20 vs Aura, or customer recommendations..."
+              placeholder="Ask about CRETA Electric range, CRETA vs CRETA N Line, BAYON HX variants, BAYON vs i20, or customer recommendations..."
               className="flex-1 bg-transparent px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 resize-none focus:outline-none max-h-36"
             />
             <button

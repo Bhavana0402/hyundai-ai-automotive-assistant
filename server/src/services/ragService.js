@@ -134,7 +134,7 @@ export async function retrieveRelevantChunks(db, query, options = {}) {
   }
 
   const queryTokens = tokenize(query);
-  const isVariantQuery = /\b(variant|variants|trim|trims|executive|prestige|platinum|signature|asta|sportz|magna|sx|ex)\b/i.test(query);
+  const isVariantQuery = /\b(variant|variants|trim|trims|executive|excellence|knight|lounge|king|smart|premium|n10|hx\s*2|hx\s*3\+?|hx\s*5|hx\s*6|hx\s*8|hx\s*10|era|magna|sportz|asta|sx\(o\)|sx|ex\(o\)|ex|s\(o\)|e)\b/i.test(query);
 
   const scored = allChunks.map((row) => {
     const chunkVec = safeParseJson(row.embedding_json, []);
@@ -162,7 +162,7 @@ export async function retrieveRelevantChunks(db, query, options = {}) {
     ) {
       boost += 0.12;
     }
-    if (isVariantQuery && /variant|trim|seating|executive|prestige|platinum|signature/i.test(row.section_title + ' ' + row.content)) {
+    if (isVariantQuery && /variant|trim|executive|excellence|knight|lounge|king|smart|premium|n10|hx\s*2|hx\s*3|hx\s*5|hx\s*6|hx\s*8|hx\s*10|era|magna|sportz|asta|sx|ex/i.test(row.section_title + ' ' + row.content)) {
       boost += 0.1;
     }
 
@@ -232,11 +232,11 @@ STRICT GROUNDING RULES (CRITICAL):
 1. Answer ONLY using facts explicitly present in the <RETRIEVED_BROCHURE_CHUNKS> provided below.
 2. NEVER invent, guess, or rely on outside memory for specifications, prices, variants, dimensions, horsepower, mileage, or features not shown in the retrieved chunks.
 3. If the uploaded brochures do not contain enough information to answer a question (or if a requested vehicle model/brochure is missing), explicitly state what is missing and why you cannot verify it from the brochures.
-4. Cite sources inline using the exact format [Document Name, p. PageNumber], e.g. [Hyundai_Alcazar_Brochure.pdf, p. 3].
+4. Cite sources inline using the exact format [Document Name, p. PageNumber], e.g. [Hyundai_CRETA_Electric_Brochure.pdf, p. 3].
 
 RESPONSE FORMATTING:
 - Use clear, structured Markdown.
-- When comparing vehicles (e.g., Alcazar vs Creta, i20 vs Aura) or comparing variants (e.g., Alcazar Executive vs Prestige vs Platinum vs Signature), ALWAYS include a clean Markdown comparison table covering relevant dimensions (Engine & Performance, Safety, Comfort, Technology, Seating/Practicality, Variants) — and write "Not specified in brochure" if a row value is missing for one vehicle.
+- When comparing vehicles (e.g., CRETA vs CRETA Electric, CRETA vs BAYON, BAYON vs i20) or comparing variants (e.g., CRETA Electric variants, BAYON HX 2 to HX 10, CRETA E to Lounge Edition), ALWAYS include a clean Markdown comparison table covering relevant dimensions (Engine / Battery & Performance, Safety & ADAS, Comfort & Practicality, Technology, Variants) — and write "Not specified in brochure" if a row value is missing for one vehicle.
 - When recommending a vehicle based on customer requirements, explain the customer criteria matched, give a clear primary recommendation and alternative, and cite brochure evidence.
 - Keep the tone consultative, accurate, and concise.`;
 
@@ -318,23 +318,29 @@ function extractStructuredModelData(chunks) {
   const byModel = new Map();
 
   const categorize = (sectionTitle, line) => {
-    const s = `${sectionTitle} ${line}`.toLowerCase();
-    if (/\b(variant|trim|executive|prestige|platinum|signature|magna|sportz|asta|sx|ex|sx\(o\))\b/.test(s)) {
-      return 'variants';
-    }
-    if (/\b(engine|turbo|diesel|petrol|power|torque|ps|bhp|nm|transmission|dct|ivt|automatic|manual|mileage|fuel|performance|0-100|drive mode)\b/.test(s)) {
-      return 'engine';
-    }
-    if (/\b(safety|airbag|adas|abs|esc|vsm|hill|tpms|brake|disc|isofix|camera|blind|collision|ncap|seatbelt)\b/.test(s)) {
-      return 'safety';
-    }
-    if (/\b(comfort|seat|seating|ventilated|climate|sunroof|panoramic|captain|legroom|boot|wheelbase|suspension|ac|air purifier|ambient|leatherette|armrest)\b/.test(s)) {
-      return 'comfort';
-    }
-    if (/\b(tech|technology|infotainment|touchscreen|display|cluster|bluelink|bose|speaker|wireless|carplay|android auto|ota|alexa|navigation|usb)\b/.test(s)) {
-      return 'technology';
-    }
-    return 'overview';
+    const lineLower = line.toLowerCase();
+    const matchCategory = (s, checkModelOverview = true) => {
+      if (checkModelOverview && /^(model:|dimensions:|wheels & tyres:|storage & brakes:|exterior styling)/i.test(s)) {
+        return 'overview';
+      }
+      if (/\b(variants?|trims?|executive|excellence|knight|lounge|king|smart|premium|n10|hx\s*2|hx\s*3\+?|hx\s*5|hx\s*6|hx\s*8|hx\s*10|era|magna|sportz|asta|sx\(o\)|sx|ex\(o\)|ex|s\(o\)|prestige|platinum|signature)\b/.test(s)) {
+        return 'variants';
+      }
+      if (/\b(safety|airbag|adas|smartsense|radar|abs|esc|vsm|hill|hac|hdc|tpms|epb|auto hold|brake|disc|isofix|camera|svm|bvm|blind|collision|ncap|seatbelt|global k|vess|virtual engine sound)\b/.test(s)) {
+        return 'safety';
+      }
+      if (/\b(comfort|seat|seating|ventilated|climate|datc|sunroof|panoramic|frunk|v2l|vehicle-to-load|headrest|walk-in|reclining|legroom|boot|litres|wheelbase|suspension|ac|air purifier|ambient|leatherette|armrest|table|sunshade|electric 8-way)\b/.test(s)) {
+        return 'comfort';
+      }
+      if (/\b(engine|turbo|diesel|petrol|battery|kwh|ipmsm|electric motor|electric powertrain|range|midc|arai|charging|ccs2|power|torque|ps|kw|bhp|nm|transmission|dct|ivt|reduction gear|automatic|manual|mileage|fuel|performance|0-100|acceleration|drive mode)\b/.test(s)) {
+        return 'engine';
+      }
+      if (/\b(tech|technology|infotainment|touchscreen|display|panoramic display|curvilinear|ccnc|nvidia|cluster|bluelink|bose|speaker|wireless|carplay|android auto|ota|c-ota|alexa|perplexity|soundhound|navigation|dashcam|digital key|shift by wire|in-car payment|rear seat entertainment|usb)\b/.test(s)) {
+        return 'technology';
+      }
+      return null;
+    };
+    return matchCategory(lineLower, true) || matchCategory(sectionTitle.toLowerCase(), false) || 'overview';
   };
 
   for (const chunk of chunks) {
@@ -360,7 +366,17 @@ function extractStructuredModelData(chunks) {
       .filter((l) => l.length > 10);
 
     for (const line of lines) {
-      if (line.length < 18 && /^[A-Z0-9 &/\-()]+$/.test(line)) continue;
+      if (line.length <= 75 && /^[A-Z0-9 ,.&/\-():]+$/.test(line) && !/\d{2,}/.test(line)) continue;
+      if (/official product|page \d+ of \d+/i.test(line)) continue;
+      if (
+        !/:/.test(line) &&
+        line.length <= 65 &&
+        /^(overview|dimensions|safety|comfort|technology|variants?|engines?|electric powertrain|sporty interior|platform safety|creta electric variants|creta variants|bayon variant|i20 variants)/i.test(
+          line
+        )
+      ) {
+        continue;
+      }
       const cat = categorize(chunk.sectionTitle, line);
       const bucket = entry[cat];
       if (!bucket.some((item) => item.text === line)) {
@@ -384,8 +400,9 @@ function detectUnansweredTerms(query, chunks) {
     { regex: /\b(ncap|crash test|star rating)\b/i, label: 'crash test / NCAP rating' },
     { regex: /\b(on-road price|emi|insurance|tax)\b/i, label: 'on-road pricing or financing details' },
     { regex: /\b(towing capacity)\b/i, label: 'towing capacity' },
-    { regex: /\b(ev range|battery capacity|kwh)\b/i, label: 'EV battery/range specifications' },
+    { regex: /\b(ev range|battery capacity|kwh|charging time)\b/i, label: 'EV battery/range specifications' },
     { regex: /\b(4wd|4x4|awd|all[- ]wheel drive)\b/i, label: 'AWD/4x4 drivetrain availability' },
+    { regex: /\b(ex-showroom|price|pricing|cost|lakh|inr|rs\.)\b/i, label: 'vehicle pricing' },
   ];
 
   const missing = [];

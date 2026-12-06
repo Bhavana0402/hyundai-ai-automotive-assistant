@@ -14,7 +14,7 @@ An AI-powered Hyundai Automotive Consultant web application built with **React**
 2. **PDF Brochure Document Management**
    - Drag-and-drop or multi-file PDF brochure upload with automatic or manual vehicle model tagging.
    - Displays document name, vehicle model, upload date, page/chunk counts, and live processing status (`processing`, `indexed`, `failed`).
-   - Built-in PDF viewer modal, indexed chunk inspector, one-click **Load Sample Hyundai Brochures** (Alcazar, Creta, i20, Aura), re-indexing, and deletion.
+   - Built-in PDF viewer modal, indexed chunk inspector, one-click **Load Sample Hyundai Brochures** (`CRETA Electric`, `CRETA N Line`, `CRETA`, `BAYON`, `i20`), re-indexing, and deletion.
 
 3. **Real RAG Pipeline**
    - Page-by-page PDF text extraction (`pdf-parse`) preserving page numbers and section headings.
@@ -23,11 +23,11 @@ An AI-powered Hyundai Automotive Consultant web application built with **React**
    - **Strict Grounding**: Every answer cites `[Document Name, p. X]` and explicitly states when uploaded brochures do not support a question—never inventing specifications.
 
 4. **Automotive Consultant Capabilities**
-   - Feature lists for the **Hyundai Alcazar**.
-   - Side-by-side comparisons between **Hyundai Alcazar and Creta**.
-   - Trim comparisons across **Alcazar variants** (Executive, Prestige, Platinum, Signature).
-   - Consultative recommendations such as choosing between **Hyundai i20 and Aura**.
-   - Multi-pillar evaluation across **engine specifications, safety, comfort, technology, and performance**, plus tailored recommendations from customer requirements.
+   - Feature lists and EV battery/charging/V2L details for **Hyundai CRETA Electric**.
+   - Side-by-side comparisons between **Hyundai CRETA vs CRETA Electric** and **CRETA vs CRETA N Line**.
+   - Variant comparisons across **CRETA (`E` to `Lounge Edition`)**, **CRETA Electric (`Executive` to `Lounge Edition`)**, **CRETA N Line (`N10`)**, **BAYON (`HX 2` to `HX 10`)**, and **i20 (`Era` to `Asta(O) Knight`)**.
+   - Consultative recommendations such as choosing between **Hyundai BAYON and i20**.
+   - Multi-pillar evaluation across **engine/EV specifications, safety & ADAS, comfort, technology, and performance**, plus tailored recommendations from customer requirements.
 
 ---
 
@@ -81,7 +81,7 @@ An AI-powered Hyundai Automotive Consultant web application built with **React**
 npm test
 ```
 
-Generates sample PDF brochures in a temporary directory, tests authentication guards, PDF extraction & chunk indexing, Alcazar feature lists, Alcazar vs Creta comparison, Alcazar variants comparison, i20 vs Aura recommendation, and strict missing-brochure grounding.
+Generates the 5 Hyundai sample PDF brochures (`CRETA Electric`, `CRETA N Line`, `CRETA`, `BAYON`, `i20`) in a temporary directory, tests authentication guards, PDF extraction & chunk indexing, CRETA Electric feature lists, CRETA vs CRETA Electric and CRETA vs CRETA N Line comparisons, BAYON HX variant comparisons, BAYON vs i20 recommendation, and strict missing-brochure grounding.
 
 ---
 
