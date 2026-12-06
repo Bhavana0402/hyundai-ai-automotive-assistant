@@ -4,11 +4,11 @@ import path from 'node:path';
 import { Router } from 'express';
 import multer from 'multer';
 import { config } from '../config.js';
-import { generateAllSampleBrochures } from '../scripts/generateSampleBrochures.js';
 import { requireAuth } from '../services/authService.js';
 import {
   createAndProcessDocument,
   deleteDocumentRecord,
+  importSampleBrochures,
   processAndIndexDocument,
 } from '../services/documentService.js';
 
@@ -98,34 +98,7 @@ export function createDocumentsRouter(db) {
 
   router.post('/seed-samples', async (req, res) => {
     try {
-      const sampleFiles = await generateAllSampleBrochures(config.sampleBrochuresDir);
-      const imported = [];
-      const skipped = [];
-
-      for (const sample of sampleFiles) {
-        const existing = db
-          .prepare('SELECT id FROM documents WHERE original_name = ?')
-          .get(sample.filename);
-        if (existing) {
-          skipped.push(sample.filename);
-          continue;
-        }
-
-        const uniqueFilename = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${sample.filename}`;
-        const destPath = path.join(config.uploadsDir, uniqueFilename);
-        await fsPromises.copyFile(sample.filePath, destPath);
-
-        const doc = await createAndProcessDocument(db, {
-          userId: req.user.id,
-          filename: uniqueFilename,
-          originalName: sample.filename,
-          vehicleModel: sample.model,
-          filePath: destPath,
-          fileSize: sample.fileSize,
-          awaitProcessing: true,
-        });
-        imported.push(doc);
-      }
+      const { imported, skipped } = await importSampleBrochures(db, req.user.id);
 
       return res.json({
         message:

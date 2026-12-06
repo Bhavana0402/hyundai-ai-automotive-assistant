@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { config } from '../config.js';
+import { generateAllSampleBrochures } from '../scripts/generateSampleBrochures.js';
 import { generateEmbedding } from './embeddingService.js';
 import { chunkPages, detectVehicleModel, extractPdfPages } from './pdfService.js';
 
@@ -139,4 +140,57 @@ export async function deleteDocumentRecord(db, documentId) {
 
 export async function ensureUploadsDir() {
   await fs.mkdir(config.uploadsDir, { recursive: true });
+}
+
+/**
+ * Generates (if needed) and indexes the default sample Hyundai PDF brochures.
+ */
+export async function importSampleBrochures(db, userId) {
+  await ensureUploadsDir();
+  const sampleFiles = await generateAllSampleBrochures(config.sampleBrochuresDir);
+  const imported = [];
+  const skipped = [];
+
+  for (const sample of sampleFiles) {
+    const existing = db
+      .prepare('SELECT id FROM documents WHERE original_name = ?')
+      .get(sample.filename);
+    if (existing) {
+      skipped.push(sample.filename);
+      continue;
+    }
+
+    const uniqueFilename = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${sample.filename}`;
+    const destPath = path.join(config.uploadsDir, uniqueFilename);
+    await fs.copyFile(sample.filePath, destPath);
+
+    const doc = await createAndProcessDocument(db, {
+      userId,
+      filename: uniqueFilename,
+      originalName: sample.filename,
+      vehicleModel: sample.model,
+      filePath: destPath,
+      fileSize: sample.fileSize,
+      awaitProcessing: true,
+    });
+    imported.push(doc);
+  }
+
+  return { imported, skipped };
+}
+
+/**
+ * Auto-seeds sample brochures on startup when the documents table is empty
+ * (e.g. fresh cloud deployments with ephemeral storage such as Render).
+ */
+export async function ensureSampleBrochuresSeeded(db) {
+  const row = db.prepare('SELECT COUNT(*) AS count FROM documents').get();
+  if ((row?.count || 0) > 0) return { imported: [], skipped: [] };
+
+  const demoUser = db
+    .prepare('SELECT id FROM users WHERE email = ?')
+    .get('consultant@hyundai.demo') || db.prepare('SELECT id FROM users ORDER BY id ASC LIMIT 1').get();
+
+  if (!demoUser) return { imported: [], skipped: [] };
+  return importSampleBrochures(db, demoUser.id);
 }
