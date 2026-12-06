@@ -153,10 +153,22 @@ export async function importSampleBrochures(db, userId) {
 
   for (const sample of sampleFiles) {
     const existing = db
-      .prepare('SELECT id FROM documents WHERE original_name = ?')
+      .prepare('SELECT id, status, file_path FROM documents WHERE original_name = ?')
       .get(sample.filename);
-    if (existing) {
+    if (existing && existing.status === 'indexed') {
       skipped.push(sample.filename);
+      continue;
+    }
+
+    if (existing) {
+      const uniqueFilename = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${sample.filename}`;
+      const destPath = path.join(config.uploadsDir, uniqueFilename);
+      await fs.copyFile(sample.filePath, destPath);
+      db.prepare(
+        `UPDATE documents SET filename = ?, file_path = ?, file_size = ?, error_message = NULL, updated_at = datetime('now') WHERE id = ?`
+      ).run(uniqueFilename, destPath, sample.fileSize, existing.id);
+      const doc = await processAndIndexDocument(db, existing.id);
+      imported.push(doc);
       continue;
     }
 
@@ -180,11 +192,11 @@ export async function importSampleBrochures(db, userId) {
 }
 
 /**
- * Auto-seeds sample brochures on startup when the documents table is empty
+ * Auto-seeds sample brochures on startup when no indexed documents exist yet
  * (e.g. fresh cloud deployments with ephemeral storage such as Render).
  */
 export async function ensureSampleBrochuresSeeded(db) {
-  const row = db.prepare('SELECT COUNT(*) AS count FROM documents').get();
+  const row = db.prepare(`SELECT COUNT(*) AS count FROM documents WHERE status = 'indexed'`).get();
   if ((row?.count || 0) > 0) return { imported: [], skipped: [] };
 
   const demoUser = db
